@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 مکتبہ دارالتقویٰ</title>
+<meta name="description" content="مکتبہ دارالتقویٰ - کتابوں کا اسٹاک اور فروخت کا ریکارڈ">
+<link href="https://fonts.googleapis.com/earlyaccess/notonastaliqurdu.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #4facfe;
+    --secondary: #00f2fe;
+    --bg-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    --glass-bg: rgba(255, 255, 255, 0.1);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --text-main: #ffffff;
+    --danger: #ff4b2b;
+    --warning: #fceabb;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Noto Nastaliq Urdu', system-ui, sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 0.5rem;
+    display: inline-block;
+  }
+
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  .dashboard-stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .stat-box {
+    background: rgba(0,0,0,0.2);
+    padding: 1rem;
+    border-radius: 15px;
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--secondary);
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--secondary);
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+  }
+
+  button {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+  }
+
+  button:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+  }
+
+  .btn-delete {
+    background: linear-gradient(90deg, #ff416c 0%, #ff4b2b 100%);
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    width: auto;
+    box-shadow: 0 4px 15px rgba(255, 75, 43, 0.3);
+  }
+  
+  .btn-delete:hover {
+      box-shadow: 0 6px 20px rgba(255, 75, 43, 0.5);
+  }
+
+  .table-container {
+    overflow-x: auto;
+    margin-top: 1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 500px;
+  }
+
+  th, td {
+    padding: 1rem;
+    text-align: right;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  th {
+    background: rgba(0,0,0,0.2);
+    font-weight: bold;
+    color: var(--secondary);
+  }
+
+  th:first-child { border-top-right-radius: 10px; }
+  th:last-child { border-top-left-radius: 10px; }
+
+  tbody tr {
+    transition: background 0.3s ease;
+  }
+
+  tbody tr:hover {
+    background: rgba(255,255,255,0.05);
+  }
+  
+  .full-width {
+      grid-column: 1 / -1;
+  }
+
+  .alert {
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    background: rgba(255, 75, 43, 0.2);
+    border: 1px solid var(--danger);
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .grid-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<h1><i class="fas fa-book-open"></i> مکتبہ دارالتقویٰ</h1>
+
+<div class="grid-container">
+  
+  <div class="glass-card full-width">
+    <h2><i class="fas fa-chart-pie"></i> ڈیش بورڈ</h2>
+    <div class="dashboard-stats">
+      <div class="stat-box">
+        <span>کل کتابیں</span>
+        <span id="totalBooks" class="stat-value">0</span>
+      </div>
+      <div class="stat-box">
+        <span>کل مالیت</span>
+        <span id="totalValue" class="stat-value">Rs 0</span>
+      </div>
+      <div class="stat-box">
+        <span>کل فروخت</span>
+        <span id="totalSales" class="stat-value">Rs 0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h2><i class="fas fa-plus-circle"></i> کتاب شامل کریں</h2>
+    <div id="addAlert" class="alert"></div>
+    <div class="form-group">
+      <input id="name" placeholder="کتاب کا نام" autocomplete="off">
+      <input id="qty" type="number" placeholder="تعداد" min="1">
+      <input id="price" type="number" placeholder="قیمت" min="1">
+      <button onclick="addBook()"><i class="fas fa-save"></i> شامل کریں</button>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    <h2><i class="fas fa-shopping-cart"></i> فروخت</h2>
+    <div id="sellAlert" class="alert"></div>
+    <div class="form-group">
+      <input id="sellName" placeholder="کتاب کا نام" list="bookNames" autocomplete="off">
+      <datalist id="bookNames"></datalist>
+      <input id="sellQty" type="number" placeholder="تعداد" min="1">
+      <input id="customer" placeholder="گاہک کا نام" autocomplete="off">
+      <button onclick="sellBook()"><i class="fas fa-check-circle"></i> فروخت کریں</button>
+    </div>
+  </div>
+
+  <div class="glass-card full-width">
+    <h2><i class="fas fa-search"></i> تلاش</h2>
+    <div class="form-group">
+      <input id="search" placeholder="کتاب تلاش کریں..." onkeyup="display()" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="glass-card full-width">
+    <h2><i class="fas fa-boxes"></i> اسٹاک</h2>
+    <div class="table-container">
+      <table id="stockTable"></table>
+    </div>
+  </div>
+
+  <div class="glass-card full-width">
+    <h2><i class="fas fa-clipboard-list"></i> فروخت ریکارڈ</h2>
+    <div class="table-container">
+      <table id="salesTable"></table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let books = JSON.parse(localStorage.getItem("books")) || [];
+let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+function save() {
+  localStorage.setItem("books", JSON.stringify(books));
+  localStorage.setItem("sales", JSON.stringify(sales));
+}
+
+function showAlert(elementId, message) {
+    const el = document.getElementById(elementId);
+    el.innerText = message;
+    el.style.display = 'block';
+    setTimeout(() => {
+        el.style.display = 'none';
+    }, 3000);
+}
+
+function updateDatalist() {
+    const dataList = document.getElementById('bookNames');
+    dataList.innerHTML = '';
+    books.forEach(b => {
+        let option = document.createElement('option');
+        option.value = b.name;
+        dataList.appendChild(option);
+    });
+}
+
+function addBook() {
+  let nameInput = document.getElementById("name");
+  let qtyInput = document.getElementById("qty");
+  let priceInput = document.getElementById("price");
+  
+  let name = nameInput.value.trim();
+  let qty = parseInt(qtyInput.value);
+  let price = parseFloat(priceInput.value);
+
+  if (!name || isNaN(qty) || qty <= 0 || isNaN(price) || price <= 0) {
+    showAlert("addAlert", "براہ کرم تمام معلومات درست درج کریں!");
+    return;
+  }
+
+  let book = books.find(b => b.name === name);
+  if (book) {
+      book.qty += qty;
+      book.price = price; // Update price to latest
+  }
+  else {
+      books.push({ name, qty, price });
+  }
+
+  save();
+  display();
+  
+  // Clear inputs
+  nameInput.value = "";
+  qtyInput.value = "";
+  priceInput.value = "";
+  nameInput.focus();
+}
+
+function sellBook() {
+  let nameInput = document.getElementById("sellName");
+  let qtyInput = document.getElementById("sellQty");
+  let customerInput = document.getElementById("customer");
+  
+  let name = nameInput.value.trim();
+  let qty = parseInt(qtyInput.value);
+  let customer = customerInput.value.trim() || "نامعلوم";
+
+  if(!name || isNaN(qty) || qty <= 0) {
+      showAlert("sellAlert", "براہ کرم درست معلومات درج کریں!");
+      return;
+  }
+
+  let book = books.find(b => b.name === name);
+
+  if (!book) {
+    showAlert("sellAlert", "یہ کتاب اسٹاک میں موجود نہیں ہے!");
+    return;
+  }
+  
+  if (book.qty < qty) {
+    showAlert("sellAlert", `اسٹاک کم ہے! صرف ${book.qty} کتابیں موجود ہیں۔`);
+    return;
+  }
+
+  book.qty -= qty;
+  let total = qty * book.price;
+
+  sales.unshift({ // Add to beginning so latest is on top
+    name,
+    qty,
+    total,
+    customer,
+    date: new Date().toLocaleString('ur-PK')
+  });
+
+  alert(`🧾 بل:\nکتاب: ${name}\nتعداد: ${qty}\nکل رقم: Rs ${total}\nگاہک: ${customer}`);
+
+  save();
+  display();
+  
+  // Clear inputs
+  nameInput.value = "";
+  qtyInput.value = "";
+  customerInput.value = "";
+}
+
+function deleteBook(name) {
+  if(confirm("کیا آپ واقعی یہ کتاب حذف کرنا چاہتے ہیں؟")) {
+      books = books.filter(b => b.name !== name);
+      save();
+      display();
+  }
+}
+
+function display() {
+  let search = document.getElementById("search").value.toLowerCase();
+
+  let stockHTML = "<tr><th>نام</th><th>تعداد</th><th>قیمت</th><th>حذف</th></tr>";
+  let totalQty = 0;
+  let totalValue = 0;
+
+  books
+    .filter(b => b.name.toLowerCase().includes(search))
+    .forEach(b => {
+      totalQty += b.qty;
+      totalValue += b.qty * b.price;
+
+      let alertIcon = b.qty < 5 ? '<span title="اسٹاک کم ہے" style="color:var(--warning);margin-right:5px;"><i class="fas fa-exclamation-triangle"></i></span>' : "";
+
+      stockHTML += `
+      <tr>
+        <td>${b.name} ${alertIcon}</td>
+        <td><span style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 10px;">${b.qty}</span></td>
+        <td>Rs ${b.price.toLocaleString()}</td>
+        <td><button class="btn-delete" onclick="deleteBook('${b.name}')"><i class="fas fa-trash"></i></button></td>
+      </tr>`;
+    });
+
+  document.getElementById("stockTable").innerHTML = stockHTML;
+
+  let salesHTML = "<tr><th>کتاب</th><th>تعداد</th><th>کل رقم</th><th>گاہک</th><th>وقت</th></tr>";
+  let totalSales = 0;
+
+  sales.forEach(s => {
+    totalSales += s.total;
+    salesHTML += `
+    <tr>
+      <td>${s.name}</td>
+      <td>${s.qty}</td>
+      <td>Rs ${s.total.toLocaleString()}</td>
+      <td>${s.customer}</td>
+      <td style="font-size: 0.9em; color: rgba(255,255,255,0.8);">${s.date}</td>
+    </tr>`;
+  });
+
+  document.getElementById("salesTable").innerHTML = salesHTML;
+
+  // Animate numbers
+  animateValue("totalBooks", totalQty);
+  animateValue("totalValue", "Rs " + totalValue.toLocaleString(), totalValue);
+  animateValue("totalSales", "Rs " + totalSales.toLocaleString(), totalSales);
+  
+  updateDatalist();
+}
+
+// Helper to animate numbers
+function animateValue(id, formattedText, endVal = null) {
+    const obj = document.getElementById(id);
+    obj.innerText = formattedText;
+}
+
+display();
+</script>
+
+</body>
+</html>
